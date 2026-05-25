@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบบริหารจัดการนักศึกษาฝึกงาน</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+
+body{
+    margin:0;
+    padding:20px;
+    font-family:Arial,sans-serif;
+    background:#f4f6f9;
+    color:#2c3e50;
+}
+
+input, select, button{
+    padding:8px;
+    margin:5px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    cursor:pointer;
+    border:none;
+    transition:0.2s;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+.add-btn{
+    background:#28a745;
+    color:white;
+}
+
+.update-btn{
+    background:#ffc107;
+}
+
+.cancel-btn{
+    background:#6c757d;
+    color:white;
+}
+
+.export-btn{
+    background:#007bff;
+    color:white;
+}
+
+.reset-btn{
+    background:#dc3545;
+    color:white;
+}
+
+.login-btn{
+    background:#343a40;
+    color:white;
+}
+
+.logout-btn{
+    background:#fd7e14;
+    color:white;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+    margin-bottom:20px;
+}
+
+.summary-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.summary-card{
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+.summary-card h3{
+    margin:0;
+    font-size:15px;
+}
+
+.summary-card p{
+    margin-top:10px;
+    font-size:24px;
+    font-weight:bold;
+}
+
+.total-card{
+    border-left:6px solid #3498db;
+}
+
+.active-card{
+    border-left:6px solid #28a745;
+}
+
+.finished-card{
+    border-left:6px solid #dc3545;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.tabs{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.tab-btn{
+    padding:10px 20px;
+    border-radius:8px;
+    color:white;
+    font-weight:bold;
+}
+
+.active-tab{
+    background:#28a745;
+}
+
+.finished-tab{
+    background:#dc3545;
+}
+
+.summary-tab{
+    background:#6f42c1;
+    color:white;
+}
+
+.search-box{
+    width:320px;
+    padding:10px;
+}
+
+.table-wrapper{
+    display:none;
+}
+
+.table-wrapper.active{
+    display:block;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+th, td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#2c3e50;
+    color:white;
+}
+
+tr:hover{
+    background:#f1f1f1;
+}
+
+.editing-row{
+    outline:3px solid #ffc107;
+}
+
+.จุลชีววิทยา{
+    background:#e3f2fd;
+}
+
+.สารสนเทศและเทคโนโลยี{
+    background:#e8f5e9;
+}
+
+.เคมีวิเคราะห์{
+    background:#fff3e0;
+}
+
+.บริหารงานทั่วไป{
+    background:#f3e5f5;
+}
+
+.active-status{
+    color:green;
+    font-weight:bold;
+}
+
+.finished-status{
+    color:red;
+    font-weight:bold;
+}
+
+.icon-btn{
+    background:none;
+    font-size:18px;
+}
+
+.badge{
+    background:white;
+    color:black;
+    padding:2px 10px;
+    border-radius:20px;
+    margin-left:5px;
+}
+
+.editing-banner{
+    background:#fff3cd;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:15px;
+    display:none;
+}
+
+#loginModal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.modal-content{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    width:320px;
+}
+
+@media(max-width:768px){
+
+    input, select, button{
+        width:100%;
+        box-sizing:border-box;
+    }
+
+    .search-box{
+        width:100%;
+    }
+
+    table{
+        font-size:12px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+margin-bottom:20px;
+">
+
+<h1 style="margin:0;">
+📋 ระบบบริหารจัดการนักศึกษาฝึกงาน / สหกิจศึกษา
+</h1>
+
+<div>
+
+<button id="loginBtn"
+class="login-btn"
+onclick="openLogin()">
+🔐 Login Admin
+</button>
+
+<button id="logoutBtn"
+class="logout-btn"
+onclick="logout()"
+style="display:none;">
+🚪 Logout
+</button>
+
+</div>
+
+</div>
+
+<!-- EDITING -->
+
+<div class="editing-banner" id="editingBanner">
+✏️ กำลังแก้ไขข้อมูล
+</div>
+
+<!-- FORM -->
+
+<div class="card" id="adminPanel" style="display:none;">
+
+วันที่เริ่ม
+<input type="date" id="startDate">
+
+วันสุดท้าย
+<input type="date" id="endDate">
+
+สถานศึกษา
+<input type="text" id="school">
+
+<br>
+
+ประเภท
+<select id="type">
+<option>ฝึกงาน</option>
+<option>สหกิจศึกษา</option>
+<option>นักเรียนฝึกประสบการณ์</option>
+</select>
+
+จำนวน
+<input type="number" id="count" min="1">
+
+แผนก
+<select id="department">
+<option>จุลชีววิทยา</option>
+<option>สารสนเทศและเทคโนโลยี</option>
+<option>เคมีวิเคราะห์</option>
+<option>บริหารงานทั่วไป</option>
+</select>
+
+<br>
+
+<button id="submitBtn" class="add-btn">
+เพิ่มข้อมูล
+</button>
+
+<button id="cancelBtn"
+class="cancel-btn"
+style="display:none;">
+ยกเลิก
+</button>
+
+<button class="reset-btn"
+onclick="resetData()">
+ล้างข้อมูล
+</button>
+
+</div>
+
+<!-- SUMMARY -->
+
+<div class="summary-container">
+
+<div class="summary-card total-card">
+<h3>👥 จำนวนทั้งหมด</h3>
+<p id="totalAll">0</p>
+</div>
+
+<div class="summary-card active-card">
+<h3>✅ ระหว่างฝึกงาน</h3>
+<p id="totalActive">0</p>
+</div>
+
+<div class="summary-card finished-card">
+<h3>🔴 สิ้นสุดการฝึกงาน</h3>
+<p id="totalFinished">0</p>
+</div>
+
+</div>
+
+<!-- TOP BAR -->
+
+<div class="top-bar">
+
+<div class="tabs">
+
+<button class="tab-btn active-tab"
+onclick="switchTab('active')">
+✅ กำลังฝึกงาน
+<span class="badge" id="activeCount">0</span>
+</button>
+
+<button class="tab-btn finished-tab"
+onclick="switchTab('finished')">
+🔴 สิ้นสุดการฝึกงาน
+<span class="badge" id="finishedCount">0</span>
+</button>
+
+<!-- ✅ SUMMARY TAB -->
+
+<button class="tab-btn summary-tab"
+onclick="switchTab('summary')">
+📊 สรุปข้อมูล
+</button>
+
+</div>
+
+<div>
+
+<input type="text"
+id="search"
+class="search-box"
+placeholder="🔍 ค้นหาได้ทุกข้อมูล">
+
+<button class="export-btn"
+onclick="exportExcel()">
+Export .xlsx
+</button>
+
+</div>
+
+</div>
+
+<!-- ACTIVE TABLE -->
+
+<div id="activeWrapper"
+class="table-wrapper active">
+
+<table>
+
+<thead>
+<tr>
+<th>วันที่เริ่ม</th>
+<th>วันสุดท้าย</th>
+<th>สถานศึกษา</th>
+<th>ประเภท</th>
+<th>จำนวน</th>
+<th>แผนก</th>
+<th>สถานะ</th>
+<th>เพิ่มเติม</th>
+</tr>
+</thead>
+
+<tbody id="activeTable"></tbody>
+
+</table>
+
+</div>
+
+<!-- FINISHED TABLE -->
+
+<div id="finishedWrapper"
+class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+<th>วันที่เริ่ม</th>
+<th>วันสุดท้าย</th>
+<th>สถานศึกษา</th>
+<th>ประเภท</th>
+<th>จำนวน</th>
+<th>แผนก</th>
+<th>สถานะ</th>
+<th>เพิ่มเติม</th>
+</tr>
+</thead>
+
+<tbody id="finishedTable"></tbody>
+
+</table>
+
+</div>
+
+<!-- ✅ SUMMARY WRAPPER -->
+
+<div id="summaryWrapper"
+class="table-wrapper">
+
+<div class="card">
+
+<h2>📊 สรุปข้อมูลทั้งหมด</h2>
+
+<div id="summaryContent"
+style="line-height:2;font-size:16px;">
+</div>
+
+</div>
+
+</div>
+
+<!-- LOGIN -->
+
+<div id="loginModal">
+
+<div class="modal-content">
+
+<h2>🔐 Admin Login</h2>
+
+<input type="text"
+id="username"
+placeholder="Username"
+style="width:100%;">
+
+<input type="password"
+id="password"
+placeholder="Password"
+style="width:100%;">
+
+<br><br>
+
+<button class="login-btn"
+onclick="login()"
+style="width:100%;">
+เข้าสู่ระบบ
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let data =
+JSON.parse(localStorage.getItem("internEnterpriseFinal"))
+|| [];
+
+let editIndex = null;
+
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "1234";
+
+const monthNames = [
+"มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน",
+"กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"
+];
+
+function isAdmin(){
+
+    return sessionStorage.getItem("adminLogged")
+    === "true";
+
+}
+
+function openLogin(){
+
+    document.getElementById("loginModal")
+    .style.display = "flex";
+
+}
+
+function login(){
+
+    const user =
+    document.getElementById("username").value;
+
+    const pass =
+    document.getElementById("password").value;
+
+    if(user === ADMIN_USER && pass === ADMIN_PASS){
+
+        sessionStorage.setItem("adminLogged","true");
+
+        document.getElementById("loginModal")
+        .style.display = "none";
+
+        setupAdmin();
+
+        render();
+
+    }else{
+
+        alert("Username หรือ Password ไม่ถูกต้อง");
+
+    }
+
+}
+
+function logout(){
+
+    sessionStorage.removeItem("adminLogged");
+
+    location.reload();
+
+}
+
+function setupAdmin(){
+
+    if(isAdmin()){
+
+        document.getElementById("adminPanel")
+        .style.display = "block";
+
+        document.getElementById("loginBtn")
+        .style.display = "none";
+
+        document.getElementById("logoutBtn")
+        .style.display = "inline-block";
+
+    }
+
+}
+
+function formatThaiDate(dateStr){
+
+    const d = new Date(dateStr);
+
+    return `${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()+543}`;
+
+}
+
+function todayStr(){
+
+    return new Date().toISOString().split("T")[0];
+
+}
+
+function getStatus(endDate){
+
+    return endDate >= todayStr()
+    ? "กำลังฝึกงาน"
+    : "สิ้นสุดการฝึกงาน";
+
+}
+
+function getStatusHTML(endDate){
+
+    return endDate >= todayStr()
+    ? '<span class="active-status">กำลังฝึกงาน</span>'
+    : '<span class="finished-status">สิ้นสุดการฝึกงาน</span>';
+
+}
+
+function saveData(){
+
+    localStorage.setItem(
+        "internEnterpriseFinal",
+        JSON.stringify(data)
+    );
+
+}
+
+function switchTab(tab){
+
+    document.getElementById("activeWrapper")
+    .classList.remove("active");
+
+    document.getElementById("finishedWrapper")
+    .classList.remove("active");
+
+    document.getElementById("summaryWrapper")
+    .classList.remove("active");
+
+    if(tab === "active"){
+
+        document.getElementById("activeWrapper")
+        .classList.add("active");
+
+    }else if(tab === "finished"){
+
+        document.getElementById("finishedWrapper")
+        .classList.add("active");
+
+    }else{
+
+        document.getElementById("summaryWrapper")
+        .classList.add("active");
+
+    }
+
+}
+
+function render(){
+
+    const keyword =
+    document.getElementById("search")
+    .value.toLowerCase();
+
+    const activeTable =
+    document.getElementById("activeTable");
+
+    const finishedTable =
+    document.getElementById("finishedTable");
+
+    activeTable.innerHTML = "";
+    finishedTable.innerHTML = "";
+
+    let totalAll = 0;
+    let totalActive = 0;
+    let totalFinished = 0;
+
+    let totalMicro = 0;
+    let totalIT = 0;
+    let totalChem = 0;
+    let totalAdmin = 0;
+
+    data.forEach((item,index)=>{
+
+        const startThai =
+        formatThaiDate(item.startDate);
+
+        const endThai =
+        formatThaiDate(item.endDate);
+
+        const status =
+        getStatus(item.endDate);
+
+        const searchable = `
+        ${startThai}
+        ${endThai}
+        ${item.school}
+        ${item.type}
+        ${item.count}
+        ${item.department}
+        ${status}
+        `.toLowerCase();
+
+        if(!searchable.includes(keyword)) return;
+
+        totalAll += Number(item.count);
+
+        if(status === "กำลังฝึกงาน"){
+
+            totalActive += Number(item.count);
+
+        }else{
+
+            totalFinished += Number(item.count);
+
+        }
+
+        if(item.department === "จุลชีววิทยา")
+        totalMicro += Number(item.count);
+
+        if(item.department === "สารสนเทศและเทคโนโลยี")
+        totalIT += Number(item.count);
+
+        if(item.department === "เคมีวิเคราะห์")
+        totalChem += Number(item.count);
+
+        if(item.department === "บริหารงานทั่วไป")
+        totalAdmin += Number(item.count);
+
+        let manageButtons = "-";
+
+        if(isAdmin()){
+
+            manageButtons = "";
+
+            if(status === "กำลังฝึกงาน"){
+
+                manageButtons += `
+                <button class="icon-btn"
+                onclick="toggleEdit(${index})">
+                ✏️
+                </button>
+                `;
+
+            }
+
+            manageButtons += `
+            <button class="icon-btn"
+            onclick="deleteRow(${index})">
+            🗑️
+            </button>
+            `;
+
+        }
+
+        const row = `
+        <tr class="
+        ${item.department}
+        ${editIndex===index?'editing-row':''}
+        ">
+
+            <td>${startThai}</td>
+            <td>${endThai}</td>
+            <td>${item.school}</td>
+            <td>${item.type}</td>
+            <td>${item.count}</td>
+            <td>${item.department}</td>
+            <td>${getStatusHTML(item.endDate)}</td>
+            <td>${manageButtons}</td>
+
+        </tr>
+        `;
+
+        if(status === "กำลังฝึกงาน"){
+
+            activeTable.innerHTML += row;
+
+        }else{
+
+            finishedTable.innerHTML += row;
+
+        }
+
+    });
+
+    document.getElementById("totalAll")
+    .innerText = totalAll;
+
+    document.getElementById("totalActive")
+    .innerText = totalActive;
+
+    document.getElementById("totalFinished")
+    .innerText = totalFinished;
+
+    document.getElementById("activeCount")
+    .innerText = totalActive;
+
+    document.getElementById("finishedCount")
+    .innerText = totalFinished;
+
+    // ✅ SUMMARY TAB
+
+    document.getElementById("summaryContent")
+    .innerHTML = `
+    👥 จำนวนทั้งหมด: <b>${totalAll}</b> คน<br><br>
+
+    ✅ ระหว่างฝึกงาน:
+    <b>${totalActive}</b> คน<br>
+
+    🔴 สิ้นสุดการฝึกงาน:
+    <b>${totalFinished}</b> คน<br><br>
+
+    🧫 จุลชีววิทยา:
+    <b>${totalMicro}</b> คน<br>
+
+    💻 สารสนเทศและเทคโนโลยี:
+    <b>${totalIT}</b> คน<br>
+
+    🧪 เคมีวิเคราะห์:
+    <b>${totalChem}</b> คน<br>
+
+    📁 บริหารงานทั่วไป:
+    <b>${totalAdmin}</b> คน
+    `;
+
+}
+
+function getFormData(){
+
+    const startDate =
+    document.getElementById("startDate").value;
+
+    const endDate =
+    document.getElementById("endDate").value;
+
+    const school =
+    document.getElementById("school").value.trim();
+
+    const type =
+    document.getElementById("type").value;
+
+    const count =
+    document.getElementById("count").value;
+
+    const department =
+    document.getElementById("department").value;
+
+    if(!startDate || !endDate || !school || !count){
+
+        alert("กรุณากรอกข้อมูลให้ครบ");
+
+        return null;
+
+    }
+
+    if(endDate < startDate){
+
+        alert("วันสุดท้ายต้องไม่น้อยกว่าวันที่เริ่ม");
+
+        return null;
+
+    }
+
+    return {
+        startDate,
+        endDate,
+        school,
+        type,
+        count,
+        department
+    };
+
+}
+
+document.getElementById("submitBtn")
+.onclick = function(){
+
+    const form = getFormData();
+
+    if(!form) return;
+
+    if(editIndex === null){
+
+        data.unshift(form);
+
+    }else{
+
+        data[editIndex] = form;
+
+        exitEdit();
+
+    }
+
+    saveData();
+
+    clearForm();
+
+    render();
+
+};
+
+function toggleEdit(index){
+
+    if(editIndex === index){
+
+        exitEdit();
+
+        return;
+
+    }
+
+    editIndex = index;
+
+    const item = data[index];
+
+    document.getElementById("startDate").value =
+    item.startDate;
+
+    document.getElementById("endDate").value =
+    item.endDate;
+
+    document.getElementById("school").value =
+    item.school;
+
+    document.getElementById("type").value =
+    item.type;
+
+    document.getElementById("count").value =
+    item.count;
+
+    document.getElementById("department").value =
+    item.department;
+
+    document.getElementById("submitBtn")
+    .textContent = "บันทึกการแก้ไข";
+
+    document.getElementById("submitBtn")
+    .className = "update-btn";
+
+    document.getElementById("cancelBtn")
+    .style.display = "inline-block";
+
+    document.getElementById("editingBanner")
+    .style.display = "block";
+
+    render();
+
+}
+
+function exitEdit(){
+
+    editIndex = null;
+
+    document.getElementById("submitBtn")
+    .textContent = "เพิ่มข้อมูล";
+
+    document.getElementById("submitBtn")
+    .className = "add-btn";
+
+    document.getElementById("cancelBtn")
+    .style.display = "none";
+
+    document.getElementById("editingBanner")
+    .style.display = "none";
+
+    clearForm();
+
+    render();
+
+}
+
+document.getElementById("cancelBtn")
+.onclick = exitEdit;
+
+function deleteRow(index){
+
+    if(confirm("ยืนยันการลบข้อมูลนี้ใช่หรือไม่?")){
+
+        data.splice(index,1);
+
+        saveData();
+
+        render();
+
+    }
+
+}
+
+function clearForm(){
+
+    document.getElementById("startDate").value = "";
+
+    document.getElementById("endDate").value = "";
+
+    document.getElementById("school").value = "";
+
+    document.getElementById("count").value = "";
+
+}
+
+function resetData(){
+
+    if(confirm("ต้องการล้างข้อมูลทั้งหมดหรือไม่?")){
+
+        localStorage.removeItem(
+            "internEnterpriseFinal"
+        );
+
+        location.reload();
+
+    }
+
+}
+
+function exportExcel(){
+
+    const exportData = data.map(item=>({
+
+        "วันที่เริ่ม":
+        formatThaiDate(item.startDate),
+
+        "วันสุดท้าย":
+        formatThaiDate(item.endDate),
+
+        "สถานศึกษา":
+        item.school,
+
+        "ประเภท":
+        item.type,
+
+        "จำนวน":
+        item.count,
+
+        "แผนก":
+        item.department,
+
+        "สถานะ":
+        getStatus(item.endDate)
+
+    }));
+
+    const ws =
+    XLSX.utils.json_to_sheet(exportData);
+
+    const wb =
+    XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+        wb,
+        ws,
+        "InternData"
+    );
+
+    XLSX.writeFile(
+        wb,
+        "intern_data.xlsx"
+    );
+
+}
+
+document.getElementById("search")
+.addEventListener("input", render);
+
+document.addEventListener("keydown",(e)=>{
+
+    if(e.key === "Enter" && isAdmin()){
+
+        document.getElementById("submitBtn")
+        .click();
+
+    }
+
+});
+
+setupAdmin();
+
+render();
+
+</script>
+
+</body>
+</html>
